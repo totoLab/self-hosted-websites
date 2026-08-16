@@ -57,6 +57,7 @@ const shownProjects = Number.parseInt(elementsShow)
           return new Date(b.updated_at) - new Date(a.updated_at);
         });
 
+        let projects;
         if (shownProjects === -1) {
           projects = filteredProjects; // Show all projects
         } else if (shownProjects > 0) {
