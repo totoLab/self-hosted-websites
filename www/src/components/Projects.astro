@@ -1,105 +1,85 @@
 ---
-const { elementsShow = -1, titleUrl = false } = Astro.props;
-const shownProjects = Number.parseInt(elementsShow)
+const { elementsShow = -1, titleUrl = false, headingLevel = "h2" } = Astro.props;
+const Heading = headingLevel;
+const shownProjects = Number.parseInt(elementsShow);
+
+const proxyUrl = "https://api.antolab.net/github-totolab";
+const keywordsToExclude = [
+  "upptime",
+  "projectBible",
+  "studyMaterial",
+  "automatic-tiktok-yt-channel",
+  "ytSubs",
+  "tomcat-axis2",
+];
+
+// No try/catch on purpose: a failed fetch must fail the build, so the deploy
+// keeps the previous version online.
+// ponytail: one page of 100 repos, paginate past that
+const response = await fetch(`${proxyUrl}/repos?per_page=100`);
+if (!response.ok) {
+  throw new Error(`Failed to fetch projects: ${response.status}`);
+}
+
+const allProjects = await response.json();
+if (!Array.isArray(allProjects)) {
+  throw new Error("Unexpected format for projects data.");
+}
+
+const filteredProjects = allProjects
+  .filter((project) => !keywordsToExclude.some((keyword) => project.name.includes(keyword)))
+  .sort((a, b) => {
+    if (b.stargazers_count !== a.stargazers_count) {
+      return b.stargazers_count - a.stargazers_count;
+    }
+    if (b.forks_count !== a.forks_count) {
+      return b.forks_count - a.forks_count;
+    }
+    return new Date(b.updated_at) - new Date(a.updated_at);
+  });
+
+let projects = [];
+if (shownProjects === -1) {
+  projects = filteredProjects;
+} else if (shownProjects > 0) {
+  projects = filteredProjects.slice(0, shownProjects);
+} else {
+  projects = [];
+}
 ---
 
 <section class="projects">
   {
     titleUrl ? (
       <a href="/project">
-      <h2 class="section-title">Featured Projects</h2>
+        <Heading class="section-title">Featured Projects</Heading>
       </a>
     ) : (
-      <h2 class="section-title">Featured Projects</h2>
+      <Heading class="section-title">Featured Projects</Heading>
     )
   }
-  <div class="projects-grid" id="projects-container">
-    <p>Loading projects...</p>
+  <div class="projects-grid">
+    {projects.length === 0 && <p>No projects found.</p>}
+    {
+      projects.map((project) => (
+          <div class="project-card">
+            <h3 class="project-title">
+              <a href={project.html_url} target="_blank" rel="noopener noreferrer">
+                {project.name}
+              </a>
+            </h3>
+            <p class="project-description">
+              {project.description || "No description available."}
+            </p>
+            <div class="project-meta">
+              <span>⭐ {project.stargazers_count}</span>
+              <span>🍴 {project.forks_count}</span>
+            </div>
+          </div>
+        ))
+    }
   </div>
 </section>
-
-<script define:vars={{ shownProjects }}>
-  const proxyUrl = "https://api.antolab.net/github-totolab";
-  const keywordsToExclude = [
-        "upptime",
-        "projectBible",
-        "studyMaterial",
-        "automatic-tiktok-yt-channel",
-        "ytSubs",
-        "tomcat-axis2"
-      ];
-
-  async function fetchProjects() {
-    try {
-      const response = await fetch(`${proxyUrl}/repos`);
-      if (!response.ok) {
-        if (response.status === 403) {
-          throw new Error("GitHub API rate limit exceeded.");
-        }
-        throw new Error(`Failed to fetch projects: ${response.status}`);
-      }
-
-      const allProjects = await response.json();
-      if (!Array.isArray(allProjects)) {
-        throw new Error("Unexpected format for projects data.");
-      }
-
-      // Filter and sort projects
-      let filteredProjects = allProjects
-        .filter((project) => !keywordsToExclude.some((keyword) => project.name.includes(keyword)))
-        .sort((a, b) => {
-          if (b.stargazers_count !== a.stargazers_count) {
-            return b.stargazers_count - a.stargazers_count;
-          }
-          if (b.forks_count !== a.forks_count) {
-            return b.forks_count - a.forks_count;
-          }
-          return new Date(b.updated_at) - new Date(a.updated_at);
-        });
-
-        if (shownProjects === -1) {
-          projects = filteredProjects; // Show all projects
-        } else if (shownProjects > 0) {
-          projects = filteredProjects.slice(0, shownProjects); // Show limited projects
-        } else {
-          projects = []; // Handle invalid cases (optional)
-        }
-
-      displayProjects(projects);
-    } catch (error) {
-      console.error("Error fetching projects:", error.message);
-      document.getElementById("projects-container").innerHTML = "<p>Failed to load projects.</p>";
-    }
-  }
-
-  function displayProjects(projects) {
-    const container = document.getElementById("projects-container");
-
-    if (!projects.length) {
-      container.innerHTML = "<p>No projects found.</p>";
-      return;
-    }
-
-    container.innerHTML = projects
-      .map(
-        (project) => `
-        <div class="project-card">
-          <h3 class="project-title">
-            <a href="${project.html_url}" target="_blank" rel="noopener noreferrer">${project.name}</a>
-          </h3>
-          <p class="project-description">${project.description || "No description available."}</p>
-          <div class="project-meta">
-            <span>⭐ ${project.stargazers_count}</span>
-            <span>🍴 ${project.forks_count}</span>
-          </div>
-        </div>
-      `
-      )
-      .join("");
-  }
-
-  fetchProjects();
-</script>
 
 <style is:global>
   .projects {
@@ -172,7 +152,7 @@ const shownProjects = Number.parseInt(elementsShow)
     .projects-grid {
       grid-template-columns: 1fr;
     }
-    
+
     .section-title {
       font-size: 1.5rem;
     }

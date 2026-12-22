@@ -4,9 +4,12 @@ import GithubActivity from '../components/GithubActivity.astro';
 import Projects from '../components/Projects.astro';
 ---
 
-<BaseLayout title="Home - antolab">
+<BaseLayout
+  title="Home - antolab"
+  description="Antonio Labate's portfolio: software development projects, homelab services, and ways to get in touch."
+>
     <div class="welcome">
-      <h2>Welcome to my Digital Workshop</h2>
+      <h1>Welcome to my Digital Workshop</h1>
       <section class="about-me">
         <p>
           I'm Antonio, BSc in Computer Engineering and software developer.
@@ -17,7 +20,7 @@ import Projects from '../components/Projects.astro';
     </div>
     <section class="content-grid">
         <div class="content-left">
-          <Projects elementsShow="6" titleUrl=true/>
+          <Projects elementsShow="6" titleUrl=true />
           <p>Go to <a href="/project">the projects' tab</a> to see more</p>
         </div>
         <div class="content-right">
