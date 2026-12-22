@@ -1,0 +1,8 @@
+*.py
+out
+SongBooks
+test*
+chars.json
+node_modules/
+dist/
+.astro/

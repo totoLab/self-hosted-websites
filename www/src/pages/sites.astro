@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 ---
-<BaseLayout title="Sites - antolab.net">
+<BaseLayout title="Sites - antolab">
   <h2>My Services</h2>
   <ul id="sites">
     <p>Loading services...</p>
@@ -31,9 +31,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         sitesList.innerHTML = sites
           .map(site => `
             <li>
-              <a href="https://${site.subdomain}.antolab.net">
+              <a href="https://${site.subdomain}.${location.hostname}">
                 ${site.icon ? `<img src="${site.icon}" alt="${site.subdomain} icon" class="site-icon" />` : ""}
-                ${site.subdomain}.antolab.net
+                ${site.subdomain}.${location.hostname}
               </a>
             </li>
           `)

@@ -1,0 +1,17 @@
+services:
+  sites:
+    build: ./deploy
+    container_name: nginx-site
+    restart: unless-stopped
+    ports:
+      - 2002:80
+    volumes:
+      - .:/srv/live:ro
+      - releases:/srv/sites
+
+volumes:
+  releases:
+
+networks:
+  default:
+    name: nginx-vanilla

@@ -1,2 +1,2 @@
-# antolab.net
+# antolab
 work in progress...
