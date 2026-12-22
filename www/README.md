@@ -2,10 +2,8 @@
 
 Astro static site. `npm run build` produces fully static HTML — projects are
 fetched from the GitHub proxy at **build time** (not client-side), so the
-site is crawlable and buildable requires network access to
-`api.antolab.net`. If that proxy is unreachable during a build, the
-Projects section falls back to an empty state rather than failing the
-build.
+site is crawlable. Building needs network access to `api.antolab.net`: if the
+fetch fails, the build fails and the previous version stays online.
 
 The GitHub Activity widget on the homepage is intentionally still
 client-side — it's a "live" feed and isn't meaningful for SEO.
